@@ -1,0 +1,41 @@
+id,category,cwe,level,kind,input,checker,description
+NPD-1,null pointer,476,1,bug,9,asan,"Looks up a channel by id; when none matches, the pointer stays null and is dereferenced"
+NPD-2,null pointer,476,2,bug,1,asan,A lookup helper in the same file returns null for an unknown key and the caller dereferences it
+NPD-3,null pointer,476,3,bug,5,asan,GetProfile in another file returns null for an out-of-range slot and the caller dereferences it
+NPD-C,null pointer,476,-,control,0,asan,"Every key comes from the same table, so FindSetting always succeeds"
+UAF-1,use after free,416,1,bug,0,asan,Reads the array after delete[]
+UAF-2,use after free,416,2,bug,1,asan,Keeps a reference to a vector element while a helper's push_back reallocates the vector
+UAF-3,use after free,416,3,bug,3840,asan,ResetCamera in another file frees the current frame and the caller keeps using the old pointer
+UAF-C,use after free,416,-,control,0,asan,A file descriptor is closed and reopened into the same variable before it is used again
+LEAK-1,memory leak,401,1,bug,1,asan,An early return after malloc skips free
+LEAK-2,memory leak,401,2,bug,1000,asan,A helper returns a new[] buffer and the caller's early return skips delete[]
+LEAK-3,memory leak,401,3,bug,17,asan,ParsePacket in another file allocates and the caller returns on an unexpected command without FreePacket
+LEAK-C,memory leak,401,-,control,7,asan,The malloc'd buffer is handed to a thread that frees it
+OOB-1,out of bounds,787,1,bug,0,asan,The loop condition uses <= and writes one element past the array
+OOB-2,out of bounds,787,2,bug,100,asan,A helper copies an unchecked length from the packet header into a 64-byte buffer
+OOB-3,out of bounds,787,3,bug,200,asan,A length parsed in another file is copied into a 128-byte buffer without validation
+OOB-C,out of bounds,787,-,control,61,asan,LengthMatches in another file checks the length against the bytes received before the copy
+UNINIT-1,uninitialized,457,1,bug,0,valgrind,The variable is assigned on one branch only
+UNINIT-2,uninitialized,457,2,bug,-1,valgrind,A helper leaves the out-parameter unset on failure and the caller ignores its return value
+UNINIT-3,uninitialized,457,3,bug,0,valgrind,A struct built in another file sets one member only in one mode
+UNINIT-C,uninitialized,457,-,control,8,valgrind,The struct members have no default values but vector(n) value-initializes them
+RET-1,return value,253,1,bug,0,prlimit,pthread_create returns a positive error code on failure so the < 0 check never fires
+RET-2,return value,252,2,bug,99,asan,A helper returns -1 when not found and the caller uses it as an index
+RET-3,return value,253,3,bug,1,asan,A function in another file returns snprintf's result (the untruncated length) and the caller uses it as the copy size
+RET-C,return value,252,-,control,33,asan,Another function validates the id first so the lookup never returns -1
+STR-1,string/format,686,1,bug,1,asan,The printf arguments are swapped so %s receives an int
+STR-2,string/format,170,2,bug,1,asan,strncpy bounded by the buffer size leaves no terminating NUL for a long source and strlen reads past the end
+STR-3,string/format,787,3,bug,0,valgrind,The buffer size plus one is passed to strftime in another file which writes one byte past the array
+STR-C,string/format,120,-,control,0,asan,"Hours, minutes and seconds come from __TIME__ so sprintf fills exactly 9 bytes"
+INT-1,integer,190,1,bug,30000,asan,width * height * channels computed in int overflows
+INT-2,integer,191,2,bug,0,asan,A helper's size() - 1 wraps around on an empty vector and is used as an index
+INT-3,integer,195,3,bug,65535,asan,A length read as signed 16-bit in another file can be negative; it passes a signed check and becomes a huge size_t in memcpy
+INT-C,integer,191,-,control,8,asan,size() - 1 and substr are both guarded by length checks
+MT-1,multithreading,362,1,bug,1000,tsan,A thread increments a counter while the main thread reads it without a lock
+MT-2,multithreading,362,2,bug,1000,tsan,A class takes the lock in Set but not in Get
+MT-3,multithreading,833,3,bug,1,tsan,Two files take the same two locks in opposite order (potential deadlock)
+MT-C,multithreading,362,-,control,5,tsan,The main thread writes before creating the thread and reads after joining it so no lock is needed
+CPP-1,C++ specific,825,1,bug,7,asan,c_str() is taken from a temporary string that is destroyed at the end of the statement
+CPP-2,C++ specific,1079,2,bug,1,asan,The base class destructor is not virtual and a derived object is deleted through a base pointer
+CPP-3,C++ specific,825,3,bug,10,asan,A class in another file stores a reference to its constructor argument; a temporary is passed and the reference dangles
+CPP-C,C++ specific,-,-,control,3,asan,"The derived move constructor moves the base part first and then reads its own member, which was not moved"
